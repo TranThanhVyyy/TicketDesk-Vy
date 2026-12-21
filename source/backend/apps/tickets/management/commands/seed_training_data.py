@@ -106,7 +106,9 @@ class Command(BaseCommand):
             ticket, was_created = Ticket.objects.get_or_create(
                 title=title,
                 defaults={
-                    "description": "Tình huống hư cấu phục vụ kiểm thử nội bộ, không phải lịch sử thực tập.",
+                    "description": (
+                        "Tình huống hư cấu phục vụ kiểm thử nội bộ, không phải lịch sử thực tập."
+                    ),
                     "category": rng.choice(categories),
                     "created_by": rng.choice(requesters),
                     "assignee": rng.choice(agents),
@@ -121,6 +123,7 @@ class Command(BaseCommand):
                 created += 1
         self.stdout.write(
             self.style.SUCCESS(
-                f"Training seed ready: {len(users)} accounts, {created} new tickets, {len(categories)} categories."
+                f"Training seed ready: {len(users)} accounts, {created} new tickets, "
+                f"{len(categories)} categories."
             )
         )
