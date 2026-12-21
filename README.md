@@ -1,6 +1,20 @@
-# TicketDesk
+# TicketDesk-Vy
 
-[![CI](https://github.com/TranDuongHuuXuan/TicketDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/TranDuongHuuXuan/TicketDesk/actions/workflows/ci.yml)
+Phiên bản cá nhân của **Trần Thanh Vỹ — RS183137** cho đề tài hệ thống tiếp nhận và quản lý yêu cầu hỗ trợ nội bộ doanh nghiệp.
+
+Source kế thừa từ [Trần Dương Hữu Xuân](https://github.com/TranDuongHuuXuan/TicketDesk), giữ nguyên lịch sử tác giả. Xem [nguồn gốc và quyền sử dụng](UPSTREAM.md), [đóng góp cá nhân/AI hỗ trợ](CONTRIBUTIONS.md), [tiến độ thực tế](docs/IMPLEMENTATION_PROGRESS.md). Báo cáo và ảnh kế thừa không phải minh chứng thực hiện của sinh viên.
+
+## Khởi động bản cá nhân trên Windows
+
+```powershell
+git clone https://github.com/TranThanhVyyy/TicketDesk-Vy.git
+cd TicketDesk-Vy
+docker compose --env-file .env.example -p ticketdesk-vy up -d --build --wait
+```
+
+File mẫu chỉ chứa cấu hình phát triển. `.env` và `.env.docker` đang có được giữ nguyên. Project Docker riêng dùng các cổng khai báo trong `.env.example`; ứng dụng: http://localhost:18083, Mailpit: http://localhost:18028. Mặc định không tự seed tài khoản. Các bước phát triển tính năng/dữ liệu cá nhân đang được theo dõi qua Pull Request, chưa nghiệm thu toàn bộ.
+
+Các lệnh bên dưới là hướng dẫn kiến trúc kế thừa; khi chạy bản cá nhân, sử dụng project `ticketdesk-vy` và cấu hình cổng ở trên.
 
 Helpdesk nội bộ: nhân viên các phòng ban gửi yêu cầu hỗ trợ, nhân viên IT xử lý, quản lý theo dõi.
 Dự án capstone thực tập Python/Django tại Rainscales.
@@ -9,30 +23,6 @@ Dự án capstone thực tập Python/Django tại Rainscales.
 - Giao diện: Django template + HTMX, đăng nhập bằng session (xem `docs/adr/003-giao-dien-django-htmx.md`)
 - REST API (DRF + JWT) ở `/api/`, Swagger ở `/api/docs/`, dùng để tích hợp và kiểm thử
 - Không có đăng ký công khai: admin cấp tài khoản ở `/accounts/users/`
-
-## Chạy nhanh bằng Docker (một lệnh)
-
-Cần Docker Desktop (hoặc Docker Engine + Compose v2). Không cần cài Python, không cần file `.env`.
-
-```bash
-git clone https://github.com/TranDuongHuuXuan/TicketDesk.git
-cd TicketDesk
-docker compose up -d --build
-```
-
-| Địa chỉ | Nội dung |
-|---|---|
-| http://localhost:8000 | Ứng dụng (tài khoản mẫu `manager` / `Demo@12345`, xem thêm ở trang đăng nhập) |
-| http://localhost:8000/api/docs/ | Swagger |
-| http://localhost:8025 | Mailpit — email ứng dụng gửi ra |
-| http://localhost:8000/healthz/ | Kiểm tra sức khoẻ (Docker healthcheck) |
-
-Hệ thống gồm `web` (Gunicorn), `worker` + `beat` (Celery), `db` (PostgreSQL 16), `redis`, `mailpit`.
-Web tự chạy `migrate` và tạo tài khoản mẫu khi khởi động (`SEED_DEMO=1`, chỉ dành cho máy local / demo).
-Dừng: `docker compose down` (giữ dữ liệu) · xoá cả dữ liệu: `docker compose down -v`.
-
-Image cũng có trên GitHub Container Registry sau khi CI chạy trên `main`:
-`docker pull ghcr.io/tranduonghuuxuan/ticketdesk:latest`.
 
 ## Chạy backend (Windows / PowerShell)
 
@@ -92,7 +82,6 @@ Biến môi trường đọc từ `source/backend/.env` (hoặc `.env` ở thư 
 | `python -m pytest` | Chạy toàn bộ test (cần PostgreSQL đang chạy; cài trước `pip install -r requirements-dev.txt`) |
 | `python -m pytest --cov --cov-report=term-missing` | Chạy test kèm đo coverage |
 | `ruff check . && ruff format --check . && mypy .` | Kiểm tra lint, format, kiểu |
-| `scripts/ci-local.sh` (chạy trong Docker, xem đầu file) | Chạy các bước CI (lint + test) trên Linux trước khi push |
 
 ## Tài liệu
 
@@ -107,8 +96,6 @@ Biến môi trường đọc từ `source/backend/.env` (hoặc `.env` ở thư 
   minh chứng ảnh chụp ở `docs/week-08/minh-chung/`)
 - Tuần 09: `docs/week-09/` (wireframe, CSS responsive, HTMX, template tag, fetch; minh chứng trước / sau trên
   điện thoại ở `docs/week-09/minh-chung/`)
-- Tuần 10: `docs/week-10/` (Dockerfile, docker compose toàn hệ thống, GitHub Actions CI, GHCR; minh chứng ở
-  `docs/week-10/minh-chung/`) · lịch sử phiên bản: `CHANGELOG.md`
 - Báo cáo tuần: `docs/internship/weekly-reports/`
 
 ## File storage (local or MinIO)

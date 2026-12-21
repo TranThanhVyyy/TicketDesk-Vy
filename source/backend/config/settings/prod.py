@@ -2,6 +2,7 @@ from .base import *  # noqa: F401,F403
 from .base import MIDDLEWARE, STORAGES, env
 
 DEBUG = False
+MIDDLEWARE = [MIDDLEWARE[0], "whitenoise.middleware.WhiteNoiseMiddleware", *MIDDLEWARE[1:]]
 ENABLE_DEBUG_TOOLBAR = False
 
 # Production must declare its hosts explicitly.
@@ -18,14 +19,6 @@ SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
 SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=0)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
-
-# Tuần 10: WhiteNoise phục vụ file static ngay trong Gunicorn (không cần nginx cho dự án nhỏ).
-# Chỉ bật ở production: dev / test chưa chạy collectstatic nên chưa có thư mục staticfiles.
-MIDDLEWARE = [
-    MIDDLEWARE[0],  # SecurityMiddleware luôn đứng đầu
-    "whitenoise.middleware.WhiteNoiseMiddleware",
-    *MIDDLEWARE[1:],
-]
 
 # Tuần 10: file static nén sẵn (gzip) + tên có mã băm (cache lâu dài), WhiteNoise phục vụ.
 STORAGES = {

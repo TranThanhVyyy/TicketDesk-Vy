@@ -11,7 +11,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "feat/**", "fix/**"]
     tags: ["v*"]
 
 # Hủy lần chạy cũ của cùng nhánh khi có commit mới (tiết kiệm phút chạy).
@@ -27,7 +27,7 @@ defaults:
     working-directory: source/backend
 
 env:
-  PYTHON_VERSION: "3.11"
+  PYTHON_VERSION: "3.12"
   # Biến tối thiểu để nạp settings; không phải secret thật.
   DJANGO_SECRET_KEY: ci-only-not-a-real-secret-key-0123456789  # ≥ 32 byte (JWT HS256)
   POSTGRES_DB: ticketdesk
@@ -47,8 +47,8 @@ jobs:
           cache: pip
           cache-dependency-path: source/backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
-      - run: ruff check .
-      - run: ruff format --check .
+      - run: ruff check . ../../scripts/ticket_csv_report.py ../../tests/test_csv_report.py
+      - run: ruff format --check . ../../scripts/ticket_csv_report.py ../../tests/test_csv_report.py
       - run: mypy .
 
   test:
@@ -74,6 +74,7 @@ jobs:
           cache: pip
           cache-dependency-path: source/backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
+      - run: python manage.py check --settings=config.settings.test
       - run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
       - run: pytest --cov --cov-report=term --cov-report=xml
       - uses: actions/upload-artifact@v4

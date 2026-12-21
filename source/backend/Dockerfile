@@ -7,7 +7,7 @@
 # Build:  docker build -t ticketdesk ./source/backend
 # Một image dùng cho cả web (Gunicorn), worker và beat (Celery) — chỉ khác lệnh chạy.
 
-FROM python:3.11-slim AS base
+FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
