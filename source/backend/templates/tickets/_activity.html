@@ -1,0 +1,13 @@
+<section class="card activity-timeline" id="ticket-activity" aria-label="Lịch sử hoạt động">
+  <h2>Lịch sử hoạt động</h2>
+  <ol>
+    {% for event in ticket.activities.all %}
+      <li><strong>{% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}Hệ thống{% endif %}</strong>
+        <span>{{ event.action }}</span>
+        <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:'d/m/Y H:i' }}</time>
+        {% if event.reason %}<p>{{ event.reason }}</p>{% endif %}
+        {% if event.before %}<details><summary>Thay đổi</summary><p>Trước: {{ event.before }}</p><p>Sau: {{ event.after }}</p></details>{% endif %}
+      </li>
+    {% empty %}<li>Chưa có sự kiện được ghi nhận từ khi bật lịch sử hoạt động</li>{% endfor %}
+  </ol>
+</section>

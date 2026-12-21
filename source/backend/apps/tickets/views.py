@@ -158,6 +158,7 @@ class TicketDetailView(TicketQuerysetMixin, DetailView):
                 # Thiếu select_related("author") thì mỗi bình luận tốn thêm 1 query.
                 Prefetch("comments", queryset=Comment.objects.select_related("author")),
                 "attachments",
+                "activities__actor",
             )
         )
 
