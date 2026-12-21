@@ -16,13 +16,13 @@
 <a class="skip-link" href="#content">Bỏ qua tới nội dung chính</a>
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="{% url 'tickets:list' %}">TicketDesk</a>
+    <a class="brand" href="{% url 'tickets:list' %}"><span class="brand-mark" aria-hidden="true">TD</span>TicketDesk<span class="brand-vy">Vy</span></a>
     {% if user.is_authenticated %}
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">☰ Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Điều hướng chính">
-        <div class="links">
-          <a href="{% url 'tickets:list' %}" {% nav_current request "tickets:list" "tickets:detail" "tickets:create" "tickets:update" "tickets:delete" %}>Ticket</a>
-          <a href="{% url 'tickets:exports' %}" {% nav_current request "tickets:exports" %}>Xuất Excel</a>
+        <div class="nav-section-label">WORKSPACE</div><div class="links">
+          <a href="{% url 'tickets:list' %}" {% nav_current request "tickets:list" "tickets:detail" "tickets:create" "tickets:update" "tickets:delete" %}>Yêu cầu hỗ trợ</a>
+          <a href="{% url 'tickets:exports' %}" {% nav_current request "tickets:exports" %}>Báo cáo xuất</a>
           {% if user.role == "MANAGER" or user.role == "ADMIN" or user.is_superuser %}
             <a href="{% url 'tickets:stats' %}" {% nav_current request "tickets:stats" %}>Thống kê</a>
           {% endif %}
@@ -30,7 +30,7 @@
             <a href="{% url 'accounts:list' %}" {% nav_current request "accounts:list" "accounts:create" %}>Tài khoản</a>
           {% endif %}
           {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Django admin</a>{% endif %}
-          <a href="{% url 'swagger-ui' %}">API docs</a>
+          <a href="{% url 'swagger-ui' %}">Tài liệu API</a>
         </div>
         <div class="user">
           <span>{{ user.username }} · {{ user.get_role_display }}</span>
