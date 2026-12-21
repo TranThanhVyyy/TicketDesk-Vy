@@ -40,6 +40,8 @@ ignore = []
 "**/conftest.py" = ["S101", "S105", "S106"]
 # Lệnh sinh dữ liệu demo: random chỉ để tạo dữ liệu giả, không dùng cho bảo mật.
 "**/management/commands/*" = ["S311"]
+# Legacy seed command keeps a test-only compatibility fixture; production requires --password.
+"apps/tickets/management/commands/seed_demo.py" = ["S105"]
 # Lệnh đo N+1 cố ý đọc thuộc tính (biểu thức "vô dụng") để kích hoạt query.
 "apps/tickets/management/commands/measure_queries.py" = ["B018"]
 
