@@ -41,7 +41,7 @@ class Command(BaseCommand):
     help = "Tạo tài khoản demo cho từng vai trò và vài ticket mẫu."
 
     def add_arguments(self, parser):
-        parser.add_argument("--password", default="Demo@12345")
+        parser.add_argument("--password", required=True)
 
     @transaction.atomic
     def handle(self, *args, password, **options):

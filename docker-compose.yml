@@ -40,7 +40,7 @@ services:
     environment:
       <<: *app-env
       RUN_MIGRATIONS: "1"                 # chỉ web chạy migrate
-      SEED_DEMO: ${SEED_DEMO:-1}          # tài khoản mẫu cho máy demo; production đặt 0
+      SEED_DEMO: ${SEED_DEMO:-0}          # không tạo tài khoản mẫu tự động
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
