@@ -37,14 +37,14 @@ python -m pip install -r requirements.txt
 
 # 3. Database + dữ liệu mẫu
 python manage.py migrate
-python manage.py seed_demo                    # admin / manager / agent1 / customer1 ... mật khẩu Demo@12345
+python manage.py seed_training_data --tickets 140  # cần TRAINING_PASSWORD trong môi trường; chỉ test/dev
 python manage.py seed_tickets --count 10000   # (tuỳ chọn) dữ liệu lớn để đo hiệu năng
 
 # 4. Chạy server
 python manage.py runserver
 ```
 
-Mở http://127.0.0.1:8000/ và đăng nhập bằng một tài khoản mẫu. Thanh django-debug-toolbar hiện ở bên phải
+Mở http://127.0.0.1:8000/ và đăng nhập bằng tài khoản được quản trị viên cấp. Thanh django-debug-toolbar hiện ở bên phải
 (chỉ trong môi trường dev) để xem số query SQL của từng trang.
 
 ## Tác vụ nền (tuần 8)
