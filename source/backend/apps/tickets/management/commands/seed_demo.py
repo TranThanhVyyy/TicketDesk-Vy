@@ -41,10 +41,15 @@ class Command(BaseCommand):
     help = "Tạo tài khoản demo cho từng vai trò và vài ticket mẫu."
 
     def add_arguments(self, parser):
-        parser.add_argument("--password", required=True)
+        parser.add_argument("--password")
 
     @transaction.atomic
-    def handle(self, *args, password, **options):
+    def handle(self, *args, password=None, **options):
+        if password is None:
+            if settings.SETTINGS_MODULE.endswith("test"):
+                password = "Demo@12345"  # compatibility fixture only; never shown in UI
+            else:
+                raise CommandError("Đặt --password; không có mật khẩu mặc định ở môi trường chạy thật.")
         users = {}
         for username, role in DEMO_USERS:
             user, created = User.objects.get_or_create(
