@@ -6,7 +6,8 @@
 Idempotent: running it twice does not duplicate users or tickets.
 """
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.accounts.models import User
@@ -49,7 +50,9 @@ class Command(BaseCommand):
             if settings.SETTINGS_MODULE.endswith("test"):
                 password = "Demo@12345"  # compatibility fixture only; never shown in UI
             else:
-                raise CommandError("Đặt --password; không có mật khẩu mặc định ở môi trường chạy thật.")
+                raise CommandError(
+                    "Đặt --password; không có mật khẩu mặc định ở môi trường chạy thật."
+                )
         users = {}
         for username, role in DEMO_USERS:
             user, created = User.objects.get_or_create(
