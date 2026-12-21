@@ -1,0 +1,10 @@
+{
+  "student": {"name": "Trần Thanh Vỹ", "student_id": "RS183137"},
+  "project": {"name": "TicketDesk-Vy", "repository": "https://github.com/TranThanhVyyy/TicketDesk-Vy", "upstream": "https://github.com/TranDuongHuuXuan/TicketDesk"},
+  "scope": "Weeks 1-10; inherited, modified and new contributions are separated in CONTRIBUTIONS.md.",
+  "test_results": {"local": {"passed": 299, "xfail": 3, "subtests": 3, "coverage_percent": 94, "ruff": "PASS", "mypy": "PASS"}, "ci": "Check the linked GitHub Actions run for the exact revision."},
+  "features": ["activity timeline", "ticket reopen with reason", "private saved filters"],
+  "review": {"self_review": "recorded", "independent_review": "BLOCKED", "approval": "none"},
+  "evidence": ["docs/evaluation/EVIDENCE_INDEX.md", "docs/evidence/screenshots/MANIFEST.json", "docs/REQUIREMENTS_TRACEABILITY.csv"],
+  "limitations": ["three inherited xfails", "no independent mentor approval", "benchmark is local", "CSAT and inbox notifications are not implemented"]
+}
