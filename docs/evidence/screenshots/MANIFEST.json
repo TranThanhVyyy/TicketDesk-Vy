@@ -1,0 +1,12 @@
+{
+  "captured_on": "2026-12-21",
+  "source": "scripts/capture_ui_evidence.py",
+  "environment": "Docker Compose local, PostgreSQL, fictional training data; no credentials stored",
+  "revision": "15911a7",
+  "files": [
+    {"path": "01-ticket-list-1366.png", "sha256": "B150E8E9475021BD3DB6D932171C3708F49F3591975B677D43BAE20DCD7E5A6A"},
+    {"path": "02-stats-1366.png", "sha256": "34C157B21B23B67B1FD8582C7AB612350685F94AE470D54A1D7E4F1779752ED3"},
+    {"path": "03-ticket-list-375.png", "sha256": "9CC07D2D46C21CB8D769952D3119C140C7E7DA94476E3A93F305E09A150497A4"}
+  ],
+  "limitations": "Screenshots prove local rendered pages at capture time. They do not prove mentor approval, production data or full browser compatibility."
+}
