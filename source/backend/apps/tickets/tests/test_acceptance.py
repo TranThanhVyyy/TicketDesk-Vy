@@ -167,10 +167,6 @@ class TestUS06UpdateStatus:
 
         assert resp.status_code == 403
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="Chưa có quy tắc chuyển trạng thái: CLOSED → NEW vẫn được chấp nhận.",
-    )
     def test_ac06_2_reopening_closed_ticket_is_not_allowed(self, api_as, agent):
         closed = TicketFactory(assignee=agent, closed=True)
 
