@@ -138,6 +138,11 @@ class WebViewTests(TestCase):
         self.assertEqual(response.context["stats"]["totals"]["total"], 2)
 
     def test_list_page_query_count_does_not_grow_with_rows(self):
+        self.client.force_login(self.manager)
+        # Four constant queries were added: default, saved list, categories and agents.
+        # Check the same budget both before and after adding rows to catch N+1 growth.
+        with self.assertNumQueries(8):
+            self.client.get(reverse("tickets:list"))
         for i in range(15):
             Ticket.objects.create(
                 title=f"Ticket số {i}",
@@ -146,9 +151,7 @@ class WebViewTests(TestCase):
                 created_by=self.customer,
                 assignee=self.agent,
             )
-        self.client.force_login(self.manager)
-        # session + user + count + page rows = constant, independent of the number of tickets.
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(8):
             self.client.get(reverse("tickets:list"))
 
 
