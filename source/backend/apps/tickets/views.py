@@ -231,9 +231,15 @@ class TicketDetailView(TicketQuerysetMixin, DetailView):
             self.object = self.get_object()  # đọc lại để có bình luận mới
             form = CommentForm()
         if is_htmx(request):
-            return render(
+            response = render(
                 request, "tickets/_comments.html", {"ticket": self.object, "comment_form": form}
             )
+            response.content += render_to_string(
+                "tickets/_activity.html",
+                {"ticket": self.object, "activity_oob": True},
+                request=request,
+            ).encode()
+            return response
         return self.render_to_response(self.get_context_data(comment_form=form))
 
 
