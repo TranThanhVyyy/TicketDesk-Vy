@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Bộ lọc cá nhân · TicketDesk-Vy{% endblock %}
+{% block content %}<section class="card"><h1>Lưu bộ lọc cá nhân</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}{{ filter_form.as_p }}<button class="btn" type="submit">Lưu bộ lọc</button></form>
+<a href="{% url 'tickets:list' %}">Quay lại danh sách</a></section>{% endblock %}

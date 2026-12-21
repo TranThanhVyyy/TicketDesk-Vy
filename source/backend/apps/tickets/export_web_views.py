@@ -2,12 +2,13 @@
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
 from .api.export_views import download_response
-from .forms import TicketFilterForm
+from .filtering import PARAMETERS, normalise_params
 from .models import TicketExport
 from .tasks import enqueue, export_tickets_excel
 
@@ -23,17 +24,17 @@ class ExportListView(LoginRequiredMixin, View):
         )
 
     def post(self, request):
-        """Xuất theo bộ lọc đang chọn ở trang danh sách (q, status, priority)."""
-        form = TicketFilterForm(request.POST)
-        params = {}
-        if form.is_valid():
-            data = form.cleaned_data
-            params = {
-                "search": data["q"] or "",
-                "status": data["status"] or "",
-                "priority": data["priority"] or "",
-            }
-            params = {k: v for k, v in params.items() if v != ""}
+        """Validate the same filters as the list; never silently export an invalid filter."""
+        try:
+            params = normalise_params(
+                {key: request.POST[key] for key in PARAMETERS if key in request.POST}
+            )
+        except ValidationError as error:
+            return HttpResponse(
+                "; ".join(error.messages), status=400, content_type="text/plain; charset=utf-8"
+            )
+        if "q" in params:
+            params["search"] = params.pop("q")
         export = TicketExport.objects.create(requested_by=request.user, params=params)
         enqueue(export_tickets_excel, export.pk)
         messages.success(request, f"Đã nhận yêu cầu xuất Excel #{export.pk}, file đang được tạo.")

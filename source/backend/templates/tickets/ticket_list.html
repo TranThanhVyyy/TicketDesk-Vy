@@ -6,11 +6,9 @@
   <div class="actions">
     {# Tuần 8: xuất Excel chạy nền theo bộ lọc đang chọn (lấy lúc bấm nút, vì HTMX lọc không tải lại trang). #}
     <form method="post" action="{% url 'tickets:exports' %}" id="export-form"
-          onsubmit="for (const n of ['q', 'status', 'priority']) this.elements[n].value = document.getElementById('id_' + n).value">
+          onsubmit="for(const field of document.querySelectorAll('#ticket-filters [name]')) {if(this.elements[field.name]) this.elements[field.name].value=field.value;}">
       {% csrf_token %}
-      <input type="hidden" name="q" value="{{ request.GET.q }}">
-      <input type="hidden" name="status" value="{{ request.GET.status }}">
-      <input type="hidden" name="priority" value="{{ request.GET.priority }}">
+      {% for key,value in filter_values.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
       <button class="btn secondary" type="submit">Xuất Excel</button>
     </form>
     <a class="btn secondary" href="{% url 'tickets:exports' %}">Các lần xuất</a>
@@ -19,7 +17,7 @@
 </div>
 
 {# Gõ từ khoá hoặc đổi bộ lọc: HTMX gọi lại view và chỉ thay #ticket-table. #}
-<form method="get" class="card filters" role="search" aria-label="Lọc ticket"
+<form id="ticket-filters" method="get" class="card filters" role="search" aria-label="Lọc ticket"
       hx-get="{% url 'tickets:list' %}"
       hx-target="#ticket-table"
       hx-push-url="true"
@@ -27,8 +25,28 @@
   <div><label for="id_q">Tìm kiếm</label>{{ filter_form.q }}</div>
   <div><label for="id_status">Trạng thái</label>{{ filter_form.status }}</div>
   <div><label for="id_priority">Ưu tiên</label>{{ filter_form.priority }}</div>
+  <div><label for="id_category">Danh mục</label>{{ filter_form.category }}</div>
+  <div><label for="id_assignee">Phụ trách</label>{{ filter_form.assignee }}</div>
+  <div><label for="id_created_after">Từ ngày</label>{{ filter_form.created_after }}</div>
+  <div><label for="id_created_before">Đến ngày</label>{{ filter_form.created_before }}</div>
+  <div><label for="id_ordering">Sắp xếp</label>{{ filter_form.ordering }}</div>
   <div><button class="btn secondary" type="submit">Lọc</button> <span class="muted htmx-indicator">Đang tải…</span></div>
 </form>
+
+<section class="card" aria-label="Bộ lọc cá nhân">
+  <h2>Bộ lọc của tôi</h2><a href="{% url 'tickets:list' %}?all=1">Xóa bộ lọc</a>
+  {% for item in saved_filters %}<div class="actions">
+    <a href="?saved_filter={{ item.pk }}">{{ item.name }}{% if item.is_default %} · Mặc định{% endif %}</a>
+    <a href="{% url 'tickets:filter-edit' item.pk %}">Sửa</a>
+    <form method="post" action="{% url 'tickets:filter-delete' item.pk %}">{% csrf_token %}<button class="linkbtn" type="submit">Xóa</button></form>
+  </div>{% empty %}<p class="muted">Bạn chưa lưu bộ lọc nào</p>{% endfor %}
+  <form method="post" action="{% url 'tickets:filter-create' %}"
+    onsubmit="for(const field of document.querySelectorAll('#ticket-filters [name]')) {if(this.elements[field.name]) this.elements[field.name].value=field.value;}">
+    {% csrf_token %}<label for="saved-filter-name">Tên bộ lọc</label><input id="saved-filter-name" name="name" maxlength="80" required>
+    {% for key,value in filter_values.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label><input type="checkbox" name="is_default"> Đặt làm mặc định</label><button class="btn secondary" type="submit">Lưu bộ lọc</button>
+  </form>
+</section>
 
 <div id="ticket-table">
   {% include "tickets/_ticket_table.html" %}
