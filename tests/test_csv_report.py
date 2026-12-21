@@ -16,7 +16,8 @@ class CsvReportTests(unittest.TestCase):
         source = root / "tickets.csv"
         output = root / "report.json"
         source.write_text(content, encoding="utf-8")
-        result = subprocess.run(
+        # Fixed interpreter/script and temporary paths; no shell or external command input.
+        result = subprocess.run(  # noqa: S603
             [sys.executable, str(SCRIPT), str(source), "--output", str(output)],
             capture_output=True,
             text=True,
