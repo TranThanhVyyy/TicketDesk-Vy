@@ -31,6 +31,12 @@ class TicketForm(forms.ModelForm):
             raise forms.ValidationError("Tiêu đề tối thiểu 5 ký tự.")
         return title
 
+    def clean_status(self):
+        status = self.cleaned_data["status"]
+        if self.instance.is_closed and status != Ticket.Status.CLOSED:
+            raise forms.ValidationError("Hãy dùng thao tác mở lại yêu cầu và nhập lý do.")
+        return status
+
 
 class TicketManagerForm(TicketForm):
     """Managers can also change the status directly."""
@@ -47,6 +53,21 @@ class TicketStatusForm(forms.ModelForm):
         model = Ticket
         fields = ["status", "priority"]
         labels = {"status": "Trạng thái", "priority": "Mức ưu tiên"}
+
+    def clean_status(self):
+        status = self.cleaned_data["status"]
+        if self.instance.is_closed and status != Ticket.Status.CLOSED:
+            raise forms.ValidationError("Hãy dùng thao tác mở lại yêu cầu và nhập lý do.")
+        return status
+
+
+class ReopenForm(forms.Form):
+    reason = forms.CharField(
+        label="Lý do mở lại",
+        min_length=5,
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
 
 
 class QuickStatusForm(forms.Form):

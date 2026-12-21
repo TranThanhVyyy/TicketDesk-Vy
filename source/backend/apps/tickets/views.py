@@ -13,9 +13,11 @@ from typing import cast
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Prefetch, Q
 from django.http import HttpRequest, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
+from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import (
@@ -35,6 +37,7 @@ from .forms import (
     AssignForm,
     CommentForm,
     QuickStatusForm,
+    ReopenForm,
     TicketFilterForm,
     TicketForm,
     TicketManagerForm,
@@ -84,14 +87,45 @@ def summary_context(user, ticket, error=None):
         context["status_form"] = QuickStatusForm(initial={"status": ticket.status})
     if is_manager(user) and not ticket.is_closed:
         context["assign_form"] = AssignForm(initial={"assignee": ticket.assignee_id})
+    if ticket.is_closed and (is_manager(user) or ticket.created_by_id == user.pk):
+        context["reopen_form"] = ReopenForm()
     return context
 
 
 def render_summary(request, ticket_pk, error=None):
-    ticket = get_object_or_404(ticket_queryset(request.user), pk=ticket_pk)
-    return render(
+    ticket = get_object_or_404(
+        ticket_queryset(request.user).prefetch_related("activities__actor"), pk=ticket_pk
+    )
+    response = render(
         request, "tickets/_ticket_summary.html", summary_context(request.user, ticket, error)
     )
+    response.content += render_to_string(
+        "tickets/_activity.html", {"ticket": ticket, "activity_oob": True}, request=request
+    ).encode()
+    return response
+
+
+class TicketReopenView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        ticket = get_object_or_404(visible_tickets_for(request.user), pk=pk)
+        if not (is_manager(request.user) or ticket.created_by_id == request.user.pk):
+            raise PermissionDenied("Chỉ người tạo hoặc quản lý được mở lại yêu cầu.")
+        form = ReopenForm(request.POST)
+        if not form.is_valid():
+            return render(
+                request, "tickets/reopen.html", {"ticket": ticket, "form": form}, status=400
+            )
+        try:
+            services.reopen_ticket(ticket.pk, request.user, form.cleaned_data["reason"])
+        except services.TicketServiceError as exc:
+            form.add_error(None, str(exc))
+            return render(
+                request, "tickets/reopen.html", {"ticket": ticket, "form": form}, status=409
+            )
+        if is_htmx(request):
+            return render_summary(request, pk)
+        messages.success(request, "Đã mở lại yêu cầu và ghi nhận lý do.")
+        return HttpResponseRedirect(reverse("tickets:detail", kwargs={"pk": pk}))
 
 
 class TicketQuerysetMixin(LoginRequiredMixin):
@@ -275,7 +309,10 @@ class TicketStatusView(LoginRequiredMixin, UserPassesTestMixin, View):
         form = QuickStatusForm(request.POST)
         error = None
         if form.is_valid():
-            services.change_status(pk, form.cleaned_data["status"])
+            try:
+                services.change_status(pk, form.cleaned_data["status"])
+            except services.TicketServiceError as exc:
+                error = str(exc)
         else:
             error = "Trạng thái không hợp lệ."
         if is_htmx(request):

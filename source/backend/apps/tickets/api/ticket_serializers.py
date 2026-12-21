@@ -157,6 +157,8 @@ class TicketUpdateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         user = self.context["request"].user
+        if self.instance and self.instance.is_closed and attrs.get("status", "CLOSED") != "CLOSED":
+            raise serializers.ValidationError({"status": "Use reopen with a reason."})
         role = getattr(user, "role", None)
         if user.is_superuser or role in (User.Role.MANAGER, User.Role.ADMIN):
             allowed = {"title", "description", "category", "status", "priority"}
@@ -185,6 +187,10 @@ class TicketAssignSerializer(serializers.Serializer):
 
 class TicketStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Ticket.Status.choices)
+
+
+class TicketReopenSerializer(serializers.Serializer):
+    reason = serializers.CharField(min_length=5, max_length=1000, trim_whitespace=True)
 
 
 class CategorySerializer(serializers.ModelSerializer):

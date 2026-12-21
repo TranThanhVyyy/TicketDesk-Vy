@@ -17,6 +17,7 @@ from .ticket_serializers import (
     TicketAssignSerializer,
     TicketCreateSerializer,
     TicketReadSerializer,
+    TicketReopenSerializer,
     TicketStatusSerializer,
     TicketUpdateSerializer,
 )
@@ -48,6 +49,8 @@ class TicketViewSet(viewsets.ModelViewSet):
         )
 
     def get_serializer_class(self):
+        if self.action == "reopen":
+            return TicketReopenSerializer
         if self.action == "create":
             return TicketCreateSerializer
         if self.action in ("update", "partial_update"):
@@ -166,7 +169,31 @@ class TicketViewSet(viewsets.ModelViewSet):
         ticket = self.get_object()
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        ticket = services.change_status(ticket.pk, serializer.validated_data["status"])
+        try:
+            ticket = services.change_status(ticket.pk, serializer.validated_data["status"])
+        except services.TicketClosedError as exc:
+            return self._conflict(exc)
+        return Response(self._read(ticket.pk))
+
+    @extend_schema(
+        tags=["Tickets"],
+        request=TicketReopenSerializer,
+        responses={
+            200: TicketReadSerializer,
+            409: OpenApiResponse(description="Ticket is not closed."),
+        },
+    )
+    @action(detail=True, methods=["post"], url_path="reopen")
+    def reopen(self, request, pk=None):
+        ticket = self.get_object()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            ticket = services.reopen_ticket(
+                ticket.pk, request.user, serializer.validated_data["reason"]
+            )
+        except services.ReopenStateError as exc:
+            return Response({"detail": str(exc), "code": "not_closed"}, status=409)
         return Response(self._read(ticket.pk))
 
     def _read(self, pk):
