@@ -56,7 +56,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, tickets, seed, **options):
-        if not settings.DEBUG or settings.SETTINGS_MODULE.endswith("prod"):
+        settings_module = os.environ.get("DJANGO_SETTINGS_MODULE", "")
+        if settings_module.endswith("prod") or (not settings.DEBUG and not settings_module.endswith("test")):
             raise CommandError("Training seed chỉ chạy khi DEBUG=True hoặc settings test.")
         password = os.environ.get("TRAINING_PASSWORD", "")
         if len(password) < 12:
