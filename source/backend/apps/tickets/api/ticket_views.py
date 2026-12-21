@@ -14,6 +14,7 @@ from .filters import TicketFilter
 from .pagination import TicketPagination
 from .permissions import TicketPermission, is_manager, visible_tickets_for
 from .ticket_serializers import (
+    TicketActivitySerializer,
     TicketAssignSerializer,
     TicketCreateSerializer,
     TicketReadSerializer,
@@ -203,17 +204,13 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     @extend_schema(
         tags=["Tickets"],
-        responses={200: OpenApiResponse(description="Read-only activity for a visible ticket.")},
+        responses={200: TicketActivitySerializer(many=True)},
     )
     @action(detail=True, methods=["get"], url_path="activity")
     def activity(self, request, pk=None):
         ticket = self.get_object()
         return Response(
-            list(
-                ticket.activities.values(
-                    "id", "action", "actor__username", "before", "after", "reason", "created_at"
-                )
-            )
+            TicketActivitySerializer(ticket.activities.select_related("actor"), many=True).data
         )
 
     @extend_schema(

@@ -1,0 +1,19 @@
+meta {
+  name: Reopen a closed ticket
+  type: http
+  seq: 3
+}
+post {
+  url: {{base_url}}/api/tickets/{{ticket_id}}/reopen/
+  body: json
+  auth: bearer
+}
+auth:bearer {
+  token: {{token}}
+}
+body:json {
+  {"reason":"Lỗi tái diễn sau khi kiểm tra lại kết nối"}
+}
+assert {
+  res.status: eq 200
+}

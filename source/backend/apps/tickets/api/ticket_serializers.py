@@ -2,7 +2,16 @@ from rest_framework import serializers
 
 from apps.accounts.models import User
 
-from ..models import Attachment, Category, Comment, Ticket
+from ..models import Attachment, Category, Comment, Ticket, TicketActivity
+
+
+class TicketActivitySerializer(serializers.ModelSerializer):
+    actor_username = serializers.CharField(source="actor.username", read_only=True, allow_null=True)
+
+    class Meta:
+        model = TicketActivity
+        fields = ("id", "action", "actor_username", "before", "after", "reason", "created_at")
+        read_only_fields = fields
 
 
 def validate_ticket_title(value: str) -> str:
