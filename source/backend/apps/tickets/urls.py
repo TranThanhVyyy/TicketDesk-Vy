@@ -20,6 +20,7 @@ urlpatterns = [
         name="export-download",
     ),
     path("<int:pk>/", views.TicketDetailView.as_view(), name="detail"),
+    path("<int:pk>/reopen/", views.TicketReopenView.as_view(), name="reopen"),
     path("<int:pk>/edit/", views.TicketUpdateView.as_view(), name="update"),
     path("<int:pk>/delete/", views.TicketDeleteView.as_view(), name="delete"),
     path("<int:pk>/assign/", views.TicketAssignView.as_view(), name="assign"),

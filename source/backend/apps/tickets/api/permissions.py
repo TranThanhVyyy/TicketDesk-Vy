@@ -39,10 +39,13 @@ class TicketPermission(BasePermission):
         user = request.user
         if is_manager(user):
             return True
+        if view.action == "reopen":
+            return obj.created_by_id == user.id
         if user.role == User.Role.REQUESTER:
             return obj.created_by_id == user.id and view.action in {
                 "retrieve",
                 "activity",
+                "reopen",
                 "update",
                 "partial_update",
             }
@@ -50,6 +53,7 @@ class TicketPermission(BasePermission):
             return obj.assignee_id == user.id and view.action in {
                 "retrieve",
                 "activity",
+                "reopen",
                 "update",
                 "partial_update",
                 "status",

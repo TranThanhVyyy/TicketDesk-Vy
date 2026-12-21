@@ -7,6 +7,7 @@ so the locking and validation rules live in one place.
 import logging
 from functools import partial
 
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
 from apps.accounts.models import User
@@ -26,6 +27,37 @@ class TicketClosedError(TicketServiceError):
 
 class InvalidAssigneeError(TicketServiceError):
     pass
+
+
+class ReopenStateError(TicketServiceError):
+    pass
+
+
+@transaction.atomic
+def reopen_ticket(ticket_id: int, actor: User, reason: str) -> Ticket:
+    from .api.permissions import is_manager
+
+    if not actor.is_authenticated or not actor.is_active:
+        raise PermissionDenied("Tài khoản không có quyền mở lại yêu cầu.")
+    reason = reason.strip() if isinstance(reason, str) else ""
+    if not 5 <= len(reason) <= 1000:
+        raise TicketServiceError("Lý do cần từ 5 đến 1000 ký tự.")
+    ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
+    if not (is_manager(actor) or ticket.created_by_id == actor.pk):
+        raise PermissionDenied("Chỉ người tạo hoặc quản lý được mở lại yêu cầu.")
+    if ticket.status != Ticket.Status.CLOSED:
+        raise ReopenStateError("Chỉ yêu cầu đã đóng mới được mở lại.")
+    agent = ticket.assignee
+    if agent and agent.is_active and agent.role == User.Role.SUPPORT_AGENT:
+        ticket.status = Ticket.Status.IN_PROGRESS
+    else:
+        ticket.status = Ticket.Status.NEW
+        ticket.assignee = None
+    ticket._audit_actor = actor
+    ticket._audit_action = "reopened"
+    ticket._audit_reason = reason
+    ticket.save(update_fields=["status", "assignee", "updated_at"])
+    return ticket
 
 
 @transaction.atomic
@@ -66,6 +98,8 @@ def close_ticket(ticket_id: int) -> Ticket:
 @transaction.atomic
 def change_status(ticket_id: int, new_status: str) -> Ticket:
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
+    if ticket.status == Ticket.Status.CLOSED and new_status != Ticket.Status.CLOSED:
+        raise TicketClosedError("Dùng thao tác mở lại và nhập lý do cho yêu cầu đã đóng.")
     ticket.status = new_status
     ticket.save(update_fields=["status", "updated_at"])
     return ticket

@@ -1,8 +1,15 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.db import models, transaction
 
 from .validators import ALLOWED_ATTACHMENT_EXTENSIONS, validate_file_size
+
+if TYPE_CHECKING:
+    from apps.accounts.models import User
 
 
 class Category(models.Model):
@@ -16,6 +23,10 @@ class Category(models.Model):
 
 
 class Ticket(models.Model):
+    _audit_actor: User | None = None
+    _audit_action: str = ""
+    _audit_reason: str = ""
+
     class Status(models.TextChoices):
         NEW = "NEW", "New"
         IN_PROGRESS = "IN_PROGRESS", "In progress"

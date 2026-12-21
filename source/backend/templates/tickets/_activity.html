@@ -1,4 +1,4 @@
-<section class="card activity-timeline" id="ticket-activity" aria-label="Lịch sử hoạt động">
+<section class="card activity-timeline" id="ticket-activity" aria-label="Lịch sử hoạt động" {% if activity_oob %}hx-swap-oob="outerHTML"{% endif %}>
   <h2>Lịch sử hoạt động</h2>
   <ol>
     {% for event in ticket.activities.all %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Mở lại #{{ ticket.pk }} · TicketDesk-Vy{% endblock %}
+{% block content %}
+<section class="card"><h1>Mở lại yêu cầu #{{ ticket.pk }}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Mở lại</button></form>
+<a href="{% url 'tickets:detail' ticket.pk %}">Quay lại yêu cầu</a></section>
+{% endblock %}

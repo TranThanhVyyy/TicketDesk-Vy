@@ -47,3 +47,12 @@
     {% if can_delete %}<a class="btn danger" href="{% url 'tickets:delete' ticket.pk %}">Xoá</a>{% endif %}
   </p>
 </article>
+{% if reopen_form %}
+<section class="card">
+  <h2>Mở lại yêu cầu</h2>
+  <form method="post" action="{% url 'tickets:reopen' ticket.pk %}">
+    {% csrf_token %}{{ reopen_form.as_p }}
+    <button class="btn" type="submit">Mở lại yêu cầu</button>
+  </form>
+</section>
+{% endif %}
