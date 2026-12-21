@@ -4,7 +4,7 @@
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py", "tests.py"]
 addopts = "-q --reuse-db"
-testpaths = ["apps"]
+testpaths = ["apps", "../../tests"]
 
 [tool.coverage.run]
 source = ["apps"]
