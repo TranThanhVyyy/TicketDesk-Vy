@@ -5,4 +5,4 @@ class TicketsConfig(AppConfig):
     name = "apps.tickets"
 
     def ready(self):
-        from . import signals  # noqa: F401  (đăng ký signal handler)
+        from . import activity, signals  # noqa: F401 (register audit and background handlers)

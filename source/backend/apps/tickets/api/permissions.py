@@ -42,12 +42,14 @@ class TicketPermission(BasePermission):
         if user.role == User.Role.REQUESTER:
             return obj.created_by_id == user.id and view.action in {
                 "retrieve",
+                "activity",
                 "update",
                 "partial_update",
             }
         if user.role == User.Role.SUPPORT_AGENT:
             return obj.assignee_id == user.id and view.action in {
                 "retrieve",
+                "activity",
                 "update",
                 "partial_update",
                 "status",

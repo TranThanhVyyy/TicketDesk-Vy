@@ -176,6 +176,21 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     @extend_schema(
         tags=["Tickets"],
+        responses={200: OpenApiResponse(description="Read-only activity for a visible ticket.")},
+    )
+    @action(detail=True, methods=["get"], url_path="activity")
+    def activity(self, request, pk=None):
+        ticket = self.get_object()
+        return Response(
+            list(
+                ticket.activities.values(
+                    "id", "action", "actor__username", "before", "after", "reason", "created_at"
+                )
+            )
+        )
+
+    @extend_schema(
+        tags=["Tickets"],
         summary="Ticket statistics (manager only)",
         description=(
             "Counts by status, priority, category and assignee, computed with annotate/aggregate."
