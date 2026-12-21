@@ -10,12 +10,13 @@ không bao giờ được load, gõ thẳng URL sẽ nhận 404.
 """
 
 from typing import cast
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Prefetch, Q
-from django.http import HttpRequest, HttpResponseRedirect
+from django.db.models import Count, Prefetch
+from django.http import Http404, HttpRequest, HttpResponseRedirect, QueryDict
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
@@ -33,6 +34,7 @@ from apps.accounts.models import User
 
 from . import services
 from .api.permissions import is_manager, visible_tickets_for
+from .filtering import apply_ticket_filters
 from .forms import (
     AssignForm,
     CommentForm,
@@ -43,7 +45,7 @@ from .forms import (
     TicketManagerForm,
     TicketStatusForm,
 )
-from .models import Comment, Ticket
+from .models import Comment, SavedFilter, Ticket
 from .stats import cached_ticket_statistics
 
 
@@ -157,26 +159,39 @@ class TicketListView(TicketQuerysetMixin, ListView):
         # select_related (trong mixin) + annotate(comment_count): số query của trang
         # không tăng theo số dòng.
         queryset = super().get_queryset().annotate(comment_count=Count("comments"))
-        self.filter_form = TicketFilterForm(self.request.GET or None)
+        self.filter_params = self.request.GET.copy()
+        saved = None
+        if self.request.GET.get("saved_filter"):
+            if not self.request.GET["saved_filter"].isdecimal():
+                raise Http404
+            saved = get_object_or_404(
+                SavedFilter, owner=self.request.user, pk=self.request.GET["saved_filter"]
+            )
+        elif not self.request.GET:
+            saved = SavedFilter.objects.filter(
+                owner_id=self.request.user.pk, is_default=True
+            ).first()
+        if saved:
+            self.filter_params = QueryDict(urlencode(saved.params)).copy()
+            for key in ("page",):
+                if key in self.request.GET:
+                    self.filter_params[key] = self.request.GET[key]
+        self.filter_form = TicketFilterForm(self.filter_params)
         if self.filter_form.is_valid():
-            data = self.filter_form.cleaned_data
-            if data["q"]:
-                queryset = queryset.filter(
-                    Q(title__icontains=data["q"]) | Q(description__icontains=data["q"])
-                )
-            if data["status"]:
-                queryset = queryset.filter(status=data["status"])
-            if data["priority"]:
-                queryset = queryset.filter(priority=data["priority"])
+            return apply_ticket_filters(queryset, self.filter_form.cleaned_data)
         return queryset.order_by("-created_at")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["filter_form"] = self.filter_form
-        query = self.request.GET.copy()
+        query = self.filter_params.copy()
         query.pop("page", None)
         context["query_string"] = query.urlencode()
         context["can_create"] = can_create_ticket(self.request.user)
+        context["saved_filters"] = SavedFilter.objects.filter(owner_id=self.request.user.pk)
+        context["filter_values"] = {
+            key: self.filter_params.get(key, "") for key in self.filter_form.fields
+        }
         return context
 
 

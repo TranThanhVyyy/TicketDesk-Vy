@@ -222,3 +222,26 @@ class TicketActivity(models.Model):
 
     def __str__(self):
         return f"{self.action} on ticket #{self.ticket_id}"
+
+
+class SavedFilter(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_filters"
+    )
+    name = models.CharField(max_length=80)
+    params = models.JSONField(default=dict, blank=True)
+    is_default = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="filter_owner_name_unique"),
+            models.UniqueConstraint(
+                fields=["owner"],
+                condition=models.Q(is_default=True),
+                name="filter_one_default_per_owner",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

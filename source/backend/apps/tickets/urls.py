@@ -1,10 +1,17 @@
 from django.urls import path
 
-from . import export_web_views, views
+from . import export_web_views, filter_views, views
 
 app_name = "tickets"
 
 urlpatterns = [
+    path("filters/new/", filter_views.SavedFilterEditView.as_view(), name="filter-create"),
+    path("filters/<int:pk>/edit/", filter_views.SavedFilterEditView.as_view(), name="filter-edit"),
+    path(
+        "filters/<int:pk>/delete/",
+        filter_views.SavedFilterDeleteView.as_view(),
+        name="filter-delete",
+    ),
     path("", views.TicketListView.as_view(), name="list"),
     path("new/", views.TicketCreateView.as_view(), name="create"),
     path("stats/", views.TicketStatsView.as_view(), name="stats"),

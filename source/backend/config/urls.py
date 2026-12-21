@@ -10,7 +10,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from apps.tickets.api.urls import category_router
+from apps.tickets.api.urls import category_router, saved_filter_router
 from config.health import healthz
 
 urlpatterns = [
@@ -30,6 +30,7 @@ urlpatterns = [
     path("api/tickets/", include("apps.tickets.api.urls")),
     path("api/exports/", include("apps.tickets.api.export_urls")),
     path("api/categories/", include(category_router.urls)),
+    path("api/saved-filters/", include(saved_filter_router.urls)),
 ]
 
 if settings.DEBUG and not settings.USE_S3:

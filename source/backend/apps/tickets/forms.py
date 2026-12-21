@@ -2,7 +2,7 @@ from django import forms
 
 from apps.accounts.models import User
 
-from .models import Comment, Ticket
+from .models import Category, Comment, Ticket
 
 
 class TicketForm(forms.ModelForm):
@@ -107,6 +107,7 @@ class CommentForm(forms.ModelForm):
 
 class TicketFilterForm(forms.Form):
     q = forms.CharField(
+        max_length=200,
         label="Tìm kiếm",
         required=False,
         widget=forms.TextInput(attrs={"type": "search", "placeholder": "Tiêu đề hoặc mô tả…"}),
@@ -121,3 +122,41 @@ class TicketFilterForm(forms.Form):
         empty_value=None,
         choices=[("", "Tất cả"), *Ticket.Priority.choices],
     )
+    category = forms.ModelChoiceField(
+        label="Danh mục", queryset=Category.objects.all(), required=False
+    )
+    assignee = AgentChoiceField(
+        label="Phụ trách",
+        required=False,
+        queryset=User.objects.filter(role=User.Role.SUPPORT_AGENT, is_active=True).order_by(
+            "username"
+        ),
+    )
+    created_after = forms.DateField(
+        label="Từ ngày", required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    created_before = forms.DateField(
+        label="Đến ngày", required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    ordering = forms.ChoiceField(
+        label="Sắp xếp",
+        required=False,
+        choices=[
+            ("-created_at", "Mới nhất"),
+            ("created_at", "Cũ nhất"),
+            ("-priority", "Ưu tiên cao trước"),
+            ("priority", "Ưu tiên thấp trước"),
+        ],
+    )
+
+    def clean(self):
+        data = super().clean() or {}
+        start, end = data.get("created_after"), data.get("created_before")
+        if start and end and start > end:
+            raise forms.ValidationError("Từ ngày phải trước hoặc bằng đến ngày.")
+        return data
+
+
+class SavedFilterForm(forms.Form):
+    name = forms.CharField(label="Tên bộ lọc", max_length=80)
+    is_default = forms.BooleanField(label="Đặt làm mặc định", required=False)

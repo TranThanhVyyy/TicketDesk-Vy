@@ -19,3 +19,9 @@ Local baseline đã đo: 258 passed, 4 xfailed, 0 skipped, coverage 95%, mypy PA
 Đang trên feature/activity-timeline: model/transaction/actor middleware/signals, readonly API và UI timeline, migration 0006; 38 test liên quan PASS, Ruff/mypy/migration check PASS. Chưa có CI của feature cho tới khi push. Backup schema baseline đã restore audit thành công; hash trong tài liệu feature.
 
 Còn thiếu: reopen, saved filters, training seed, phần tuần 4–10 cá nhân, UI mới, ảnh mới, đánh giá có cấu trúc và full regression cuối. Năm ảnh docs/week-10 đang khác upstream từ lúc nhận workspace được giữ nguyên unstaged, không coi là ảnh cá nhân. coverage.xml là artifact local chưa commit.
+
+## Snapshot — ba tính năng cá nhân, 21/12/2026
+
+PR #3 đã merge 3b3a68d; PR #4 timeline đã merge 176c5b5 sau lint/test/compose SUCCESS. PR #5 reopen chưa merge: CI phát hiện strict XPASS ở test quy tắc trạng thái vừa sửa; đã bỏ riêng marker xfail, giữ nguyên assertion, push ff137ee để CI kiểm tra lại. Không có approval độc lập.
+
+Nhánh feature/saved-filters dựa trên reopen, có migration 0007, service/API/web và 13 test mới. Chạy nhóm saved/reopen/acceptance thành công, còn 3 xfail kế thừa. Mypy PASS 72 file. Chuẩn bị PR saved filters; phải xác minh CI trước merge. Không thay .env/database cũ. Main local/origin đang cùng 176c5b5.
