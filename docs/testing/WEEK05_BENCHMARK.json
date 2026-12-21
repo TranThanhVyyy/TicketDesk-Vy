@@ -1,0 +1,10 @@
+{
+  "performed_on": "2026-12-21",
+  "environment": "Windows Python 3.12.10; PostgreSQL 16 Docker; isolated pytest database",
+  "source_test": "source/backend/apps/tickets/tests/test_week05_benchmark.py",
+  "rows": 10000,
+  "pages": {"20": {"queries": 5, "milliseconds": 1037.43}, "100": {"queries": 5, "milliseconds": 122.78}},
+  "category_queries": {"before": 21, "after": 1},
+  "explain": {"access": "Bitmap Index Scan", "index": "ticket_status_created_idx", "execution_ms": 8.373},
+  "limitations": "Single local run, first rendering includes template initialization. Not a concurrency benchmark, SLA or production latency guarantee. No runtime data modified."
+}
