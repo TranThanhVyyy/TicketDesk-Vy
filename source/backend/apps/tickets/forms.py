@@ -154,6 +154,8 @@ class TicketFilterForm(forms.Form):
         start, end = data.get("created_after"), data.get("created_before")
         if start and end and start > end:
             raise forms.ValidationError("Từ ngày phải trước hoặc bằng đến ngày.")
+        if end and end.year == 9999:
+            self.add_error("created_before", "Năm phải nhỏ hơn 9999.")
         return data
 
 

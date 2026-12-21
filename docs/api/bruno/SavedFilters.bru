@@ -1,0 +1,19 @@
+meta {
+  name: Create private saved filter
+  type: http
+  seq: 2
+}
+post {
+  url: {{base_url}}/api/saved-filters/
+  body: json
+  auth: bearer
+}
+auth:bearer {
+  token: {{token}}
+}
+body:json {
+  {"name":"Khẩn cấp của tôi","params":{"priority":"3"},"is_default":false}
+}
+assert {
+  res.status: eq 201
+}

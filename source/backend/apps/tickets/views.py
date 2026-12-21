@@ -162,7 +162,8 @@ class TicketListView(TicketQuerysetMixin, ListView):
         self.filter_params = self.request.GET.copy()
         saved = None
         if self.request.GET.get("saved_filter"):
-            if not self.request.GET["saved_filter"].isdecimal():
+            identifier = self.request.GET["saved_filter"]
+            if not identifier.isdecimal() or len(identifier) > 18:
                 raise Http404
             saved = get_object_or_404(
                 SavedFilter, owner=self.request.user, pk=self.request.GET["saved_filter"]
